@@ -5,7 +5,8 @@ import {
   MdOutlineKeyboardArrowDown,
   MdOutlineKeyboardArrowUp
 } from "react-icons/md";
-import { DropdownIndicatorProps } from "react-select/dist/declarations/src/components/indicators";
+import { DropdownIndicatorProps } from "react-select";
+import type {} from "react-select/base";
 import { Tooltip } from "react-tooltip";
 import Select, {
   ControlProps,
@@ -28,7 +29,7 @@ export type TriStateOptions = {
 // We need to extend the Props interface from react-select to include the
 // toggleState and setCurrenToggleState props. This is necessary to pass the
 // toggle state to the custom Option component.
-declare module "react-select/dist/declarations/src/Select" {
+declare module "react-select/base" {
   export interface Props<
     Option,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
