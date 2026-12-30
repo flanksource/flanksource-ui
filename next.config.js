@@ -214,7 +214,17 @@ const config = {
   // https://github.com/vercel/next.js/tree/canary/examples/with-docker#in-existing-projects
   ...(process.env.NEXT_STANDALONE_DEPLOYMENT === "true"
     ? {
-      output: "standalone"
+      output: "standalone",
+      // Next traces the installed webpack and its optional minifiers into the
+      // server bundle. They only run at build time, so keep them out of the image.
+      outputFileTracingExcludes: {
+        "*": [
+          "node_modules/webpack/**",
+          "node_modules/{minimizer,terser}-webpack-plugin/**",
+          "node_modules/{terser,html-minifier-terser}/**",
+          "node_modules/{esbuild,@esbuild}/**"
+        ]
+      }
     }
     : {}),
   experimental: {
