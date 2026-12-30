@@ -1,4 +1,4 @@
-FROM node:22.14@sha256:bac8ff0b5302b06924a5e288fb4ceecef9c8bb0bb92515985d2efdc3a2447052 AS deps
+FROM dhi.io/node:24.24.0-debian13-dev@sha256:05355ee791c9ba7fd5839d7edb152a637321ce66e2b6d0899717c5ed8e7063bc AS deps
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
@@ -6,7 +6,7 @@ COPY package.json package-lock.json* .npmrc ./
 RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
 
 # Rebuild the source code only when needed
-FROM node:22.14@sha256:bac8ff0b5302b06924a5e288fb4ceecef9c8bb0bb92515985d2efdc3a2447052 AS builder
+FROM dhi.io/node:24.24.0-debian13-dev@sha256:05355ee791c9ba7fd5839d7edb152a637321ce66e2b6d0899717c5ed8e7063bc AS builder
 WORKDIR /app
 ARG APP_DEPLOYMENT=INCIDENT_MANAGER
 ARG WITHOUT_AUTH=false
@@ -31,7 +31,7 @@ RUN NEXT_STANDALONE_DEPLOYMENT=true npm run build
 RUN cp .next/routes-manifest.json .next/routes-manifest.orig.json
 
 # Production image, copy all the files and run next
-FROM node:22.14@sha256:bac8ff0b5302b06924a5e288fb4ceecef9c8bb0bb92515985d2efdc3a2447052 AS runner
+FROM dhi.io/node:24.24.0-debian13@sha256:1358b5eba9e6a28d22b27370b7c32ca2a8f5fe83879445978801405a5616d9dd AS runner
 WORKDIR /app
 ARG APP_DEPLOYMENT=INCIDENT_MANAGER
 ARG ORY_KRATOS_URL
@@ -41,23 +41,20 @@ ENV ORY_KRATOS_URL=${ORY_KRATOS_URL}
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
 COPY --from=builder /app/public ./public
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/.next/routes-manifest.orig.json ./.next/routes-manifest.orig.json
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/.next/routes-manifest.orig.json ./.next/routes-manifest.orig.json
 
-COPY --chmod=755 ./scripts/nextjs-standalone-startup.sh startup.sh
+COPY ./scripts/nextjs-standalone-startup.js startup.js
 
-USER nextjs
+USER node
 
 EXPOSE 3000
 
 ENV PORT=3000
 
-CMD ["bash", "startup.sh"]
+CMD ["node", "startup.js"]
