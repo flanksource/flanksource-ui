@@ -1,0 +1,9 @@
+allowBuilds:
+  '@clerk/shared': true
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+  msw: true
+  sharp: true
+  storybook-addon-react-router-v6: true
+  tldjs: true
